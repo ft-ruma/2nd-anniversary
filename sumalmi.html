@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2 Years & Counting</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #ff0054;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background: #050505;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        #canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 1; }
+
+        .card-wrapper {
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; position: relative; z-index: 5;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.8);
+            max-width: 380px; width: 90%;
+            pointer-events: auto;
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; color: #fff; font-size: 2.8rem; margin: 0; }
+        
+        .counter-big {
+            font-size: 8rem; font-weight: 900;
+            background: linear-gradient(45deg, #ff0054, #ffbd00);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin: -10px 0; display: block;
+        }
+
+        .btn-love {
+            padding: 15px 45px; background: var(--accent);
+            color: white; border: none; border-radius: 50px;
+            font-size: 1.2rem; font-weight: bold; cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 0, 84, 0.4);
+            transition: transform 0.2s;
+        }
+        .btn-love:hover { transform: scale(1.05); }
+
+        /* THE FLYING BUTTON */
+        #breakupBtn {
+            position: fixed;
+            width: 130px; 
+            height: 45px;
+            /* Start it at the bottom middle */
+            left: calc(50% - 65px);
+            top: 80%;
+            
+            background: rgba(255, 255, 255, 0.08);
+            color: #ff0054;
+            border: 2px solid #ff0054;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100; /* High z-index to stay on top of the card */
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: none; /* Instant jump makes it unclickable */
+            box-shadow: 0 0 15px rgba(255, 0, 84, 0.3);
+        }
+
+        #score {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            color: #fff;
+            background: var(--accent);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            z-index: 200;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="score">Breakup Blocks: <span id="count">0</span></div>
+    <canvas id="canvas"></canvas>
+
+    <div class="card-wrapper">
+        <div class="card">
+            <h1>2 Wonderful Years</h1>
+            <span class="counter-big">2</span>
+            <p style="color: white; opacity: 0.7; margin-bottom: 30px;">You are my today and all of my tomorrows.</p>
+            <button class="btn-love" onclick="alert('I love you so much! Happy Anniversary! ❤️')">Love You Forever</button>
+        </div>
+    </div>
+
+    <button id="breakupBtn">Break up</button>
+
+    <script>
+        const breakupBtn = document.getElementById('breakupBtn');
+        const countDisplay = document.getElementById('count');
+        let attempts = 0;
+
+        // TRACK MOUSE PROXIMITY
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            
+            const btnRect = breakupBtn.getBoundingClientRect();
+            const btnCenterX = btnRect.left + (btnRect.width / 2);
+            const btnCenterY = btnRect.top + (btnRect.height / 2);
+
+            const dist = Math.sqrt(Math.pow(mouseX - btnCenterX, 2) + Math.pow(mouseY - btnCenterY, 2));
+
+            // If arrow comes within 100 pixels
+            if (dist < 100) {
+                attempts++;
+                countDisplay.innerText = attempts;
+
+                // Calculate safe random coordinates (not too close to edges)
+                const margin = 20;
+                const maxX = window.innerWidth - btnRect.width - margin;
+                const maxY = window.innerHeight - btnRect.height - margin;
+
+                let newX = Math.random() * maxX + margin;
+                let newY = Math.random() * maxY + margin;
+
+                // Move the button instantly
+                breakupBtn.style.left = newX + 'px';
+                breakupBtn.style.top = newY + 'px';
+            }
+        });
+
+        // VISUALS: Mouse Particle Trail
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.size = Math.random() * 4 + 1;
+                this.speedX = Math.random() * 2 - 1;
+                this.speedY = Math.random() * 2 - 1;
+                this.opacity = 1;
+            }
+            update() { this.x += this.speedX; this.y += this.speedY; this.opacity -= 0.02; }
+            draw() {
+                ctx.fillStyle = `rgba(255, 0, 84, ${this.opacity})`;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            for(let i=0; i<2; i++) particles.push(new Particle(e.x, e.y));
+        });
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.update(); p.draw();
+                if(p.opacity <= 0) particles.splice(i, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
